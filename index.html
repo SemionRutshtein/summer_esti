@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#ff7675">
+    <title>Летний Чек-лист ✨</title>
+    <style>
+        :root {
+            --bg-color: #fef6f2;
+            --card-bg: #ffffff;
+            --text-main: #2d3436;
+            --text-muted: #8a94a6;
+            --accent: #ff7675;
+            --accent-dark: #e8615f;
+            --accent-green: #00b894;
+            --border: #eef1f6;
+            --border-radius: 18px;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(180deg, #fff5f0 0%, #f7f9fc 100%);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 640px;
+            margin: 0 auto;
+            padding: 16px 16px 40px;
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: linear-gradient(180deg, #fff5f0 60%, rgba(255,245,240,0));
+            padding: 12px 0 8px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #2d3436;
+            font-size: 1.5rem;
+            margin: 4px 0 14px;
+            line-height: 1.35;
+        }
+
+        .progress-wrap {
+            background: var(--card-bg);
+            border-radius: 999px;
+            padding: 4px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .progress-track {
+            flex-grow: 1;
+            height: 14px;
+            background: var(--border);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent), var(--accent-green));
+            border-radius: 999px;
+            transition: width 0.4s ease;
+        }
+
+        .progress-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            white-space: nowrap;
+            padding-right: 8px;
+        }
+
+        .todo-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .todo-item {
+            border: 1px solid var(--border);
+            border-radius: var(--border-radius);
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            transition: all 0.25s ease;
+            background: var(--card-bg);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+        }
+
+        .todo-item.completed {
+            background-color: #f3fdf9;
+            border-color: var(--accent-green);
+        }
+
+        .todo-main {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .checkbox-wrapper {
+            flex-shrink: 0;
+            padding-top: 2px;
+        }
+
+        .checkbox-wrapper input[type="checkbox"] {
+            width: 26px;
+            height: 26px;
+            cursor: pointer;
+            accent-color: var(--accent-green);
+        }
+
+        .text-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            min-width: 0;
+        }
+
+        .text-ru {
+            font-size: 1.05rem;
+            font-weight: 600;
+        }
+
+        .text-he {
+            font-size: 1rem;
+            color: var(--text-muted);
+            direction: rtl;
+            text-align: right;
+            font-family: Arial, sans-serif;
+        }
+
+        .todo-item.completed .text-ru {
+            text-decoration: line-through;
+            color: #a0aec0;
+        }
+
+        .todo-item.completed .text-he {
+            text-decoration: line-through;
+            color: #c3cbd6;
+        }
+
+        .photo-section {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-left: 38px;
+        }
+
+        .file-input-label {
+            align-self: flex-start;
+            background: #fef1ee;
+            color: var(--accent-dark);
+            padding: 9px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+            user-select: none;
+        }
+
+        .file-input-label:active {
+            background: #fce0da;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .preview-container {
+            position: relative;
+            width: 120px;
+            display: none;
+        }
+
+        .preview-img {
+            width: 100%;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+            object-fit: cover;
+            aspect-ratio: 1;
+            display: block;
+        }
+
+        .remove-photo {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: var(--accent);
+            color: white;
+            border: 2px solid white;
+            border-radius: 50%;
+            width: 26px;
+            height: 26px;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: #2d3436;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            opacity: 0;
+            transition: all 0.3s ease;
+            pointer-events: none;
+            z-index: 100;
+            max-width: 90%;
+            text-align: center;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        @media (max-width: 400px) {
+            h1 { font-size: 1.3rem; }
+            .container { padding: 12px 10px 30px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>☀️ Планы на лето / תוכניות לקיץ</h1>
+        <div class="progress-wrap">
+            <div class="progress-track">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-label" id="progressLabel">0 / 30</div>
+        </div>
+    </header>
+    <div class="todo-list" id="todoList"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+    const tasks = [
+        { id: 1, ru: "1. Закастомить майку", he: "1. לעצב גופיה / חולצה" },
+        { id: 2, ru: "2. Фото", he: "2. להצטלם / צילום" },
+        { id: 3, ru: "3. Пикник", he: "3. פיקניק" },
+        { id: 4, ru: "4. Раскрасить камушки", he: "4. לצבוע אבנים קטנות" },
+        { id: 5, ru: "5. Собрать букет", he: "5. לאסוף זר פרחים" },
+        { id: 6, ru: "6. Уютное место", he: "6. מקום נעים" },
+        { id: 7, ru: "7. Рисование мелками", he: "7. ציור בגירים" },
+        { id: 8, ru: "8. Порисуй на чайных пакетиках", he: "8. לצייר על שקיקי תה" },
+        { id: 9, ru: "9. Приготовь печенье", he: "9. להכין עוגיות" },
+        { id: 10, ru: "10. Водные пистолеты", he: "10. רובי מים" },
+        { id: 11, ru: "11. Устроить ночевку", he: "11. לארגן מסיבת פיג'מות / לינה" },
+        { id: 12, ru: "12. Искупаться в бассейне", he: "12. לשחות בבריכה" },
+        { id: 13, ru: "13. Чехол с ракушками", he: "13. כיסוי לטלפון עם צדפים" },
+        { id: 14, ru: "14. Найти заброшу", he: "14. למצוא מקום נטוש" },
+        { id: 15, ru: "15. Найти ракушку", he: "15. למצוא צדף" },
+        { id: 16, ru: "16. Сделать свечи", he: "16. להכין נרות" },
+        { id: 17, ru: "17. Сделать браслеты из джинсов", he: "17. להכין צמידים מג'ינס" },
+        { id: 18, ru: "18. Разукрасить горшки", he: "18. לצבוע עציצים" },
+        { id: 19, ru: "19. Сделайте карту мест", he: "19. להכין מפת מקומות" },
+        { id: 20, ru: "20. Свой чокер", he: "20. להכין קולר (צ'וקר) משלך" },
+        { id: 21, ru: "21. Органайзер из шахмат", he: "21. ארגונית משחמט" },
+        { id: 22, ru: "22. Украсить коробку", he: "22. לקשט קופסה" },
+        { id: 23, ru: "23. Коктейль", he: "23. קוקטייל" },
+        { id: 24, ru: "24. Ягоды в шоколаде", he: "24. פירות יער בשוקולד" },
+        { id: 25, ru: "25. Сладкий шашлык", he: "25. שיפוד מתוק / על האש מתוק" },
+        { id: 26, ru: "26. Самодельные заколки", he: "26. סיכות לשיער עבודת יד" },
+        { id: 27, ru: "27. Подарить себе подарок", he: "27. לתת לעצמי מתנה" },
+        { id: 28, ru: "28. Украсить разные предметы", he: "28. לקשט חפצים שונים" },
+        { id: 29, ru: "29. Moodboard", he: "29. לוח השראה (Moodboard)" },
+        { id: 30, ru: "30. Найти стекло", he: "30. למצוא זכוכית (ים)" }
+    ];
+
+    const listContainer = document.getElementById('todoList');
+    const toastEl = document.getElementById('toast');
+
+    let toastTimer = null;
+    function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+    }
+
+    tasks.forEach(task => {
+        const item = document.createElement('div');
+        item.className = 'todo-item';
+        item.id = `item-${task.id}`;
+
+        const isCompleted = localStorage.getItem(`task-${task.id}-status`) === 'true';
+        const savedPhoto = localStorage.getItem(`task-${task.id}-photo`);
+
+        if (isCompleted) item.classList.add('completed');
+
+        item.innerHTML = `
+            <div class="todo-main">
+                <div class="checkbox-wrapper">
+                    <input type="checkbox" id="check-${task.id}" ${isCompleted ? 'checked' : ''} onchange="toggleTask(${task.id})">
+                </div>
+                <div class="text-content">
+                    <div class="text-ru">${task.ru}</div>
+                    <div class="text-he">${task.he}</div>
+                </div>
+            </div>
+            <div class="photo-section">
+                <label class="file-input-label" for="file-${task.id}">📸 Воспоминание</label>
+                <input type="file" id="file-${task.id}" class="file-input" accept="image/*" capture="environment" onchange="previewFile(${task.id})">
+                <div class="preview-container" id="preview-box-${task.id}" style="display: ${savedPhoto ? 'block' : 'none'}">
+                    <img src="${savedPhoto || ''}" id="img-${task.id}" class="preview-img" alt="Memory">
+                    <button class="remove-photo" onclick="removePhoto(${task.id})" aria-label="Удалить фото">×</button>
+                </div>
+            </div>
+        `;
+        listContainer.appendChild(item);
+    });
+
+    function updateProgress() {
+        const done = tasks.filter(t => localStorage.getItem(`task-${t.id}-status`) === 'true').length;
+        const pct = Math.round((done / tasks.length) * 100);
+        document.getElementById('progressFill').style.width = pct + '%';
+        document.getElementById('progressLabel').textContent = `${done} / ${tasks.length}`;
+    }
+
+    function toggleTask(id) {
+        const checkbox = document.getElementById(`check-${id}`);
+        const item = document.getElementById(`item-${id}`);
+        item.classList.toggle('completed', checkbox.checked);
+        localStorage.setItem(`task-${id}-status`, checkbox.checked);
+        updateProgress();
+    }
+
+    // Сжимаем фото перед сохранением, чтобы не переполнить localStorage (лимит ~5MB)
+    function compressImage(file, maxSize = 900, quality = 0.7) {
+        return new Promise((resolve, reject) => {
+            const img = new Image();
+            const reader = new FileReader();
+            reader.onload = () => {
+                img.onload = () => {
+                    let { width, height } = img;
+                    if (width > height && width > maxSize) {
+                        height = Math.round(height * (maxSize / width));
+                        width = maxSize;
+                    } else if (height > maxSize) {
+                        width = Math.round(width * (maxSize / height));
+                        height = maxSize;
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+                    resolve(canvas.toDataURL('image/jpeg', quality));
+                };
+                img.onerror = reject;
+                img.src = reader.result;
+            };
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+        });
+    }
+
+    async function previewFile(id) {
+        const fileInput = document.getElementById(`file-${id}`);
+        const previewBox = document.getElementById(`preview-box-${id}`);
+        const img = document.getElementById(`img-${id}`);
+        const file = fileInput.files[0];
+        if (!file) return;
+
+        try {
+            const dataUrl = await compressImage(file);
+            img.src = dataUrl;
+            previewBox.style.display = 'block';
+            localStorage.setItem(`task-${id}-photo`, dataUrl);
+            showToast('Фото сохранено 📸');
+        } catch (e) {
+            if (e && e.name === 'QuotaExceededError') {
+                showToast('Не хватило места в хранилище — удалите старое фото');
+            } else {
+                showToast('Не удалось сохранить фото');
+            }
+        }
+    }
+
+    function removePhoto(id) {
+        const previewBox = document.getElementById(`preview-box-${id}`);
+        const img = document.getElementById(`img-${id}`);
+        const fileInput = document.getElementById(`file-${id}`);
+
+        img.src = '';
+        previewBox.style.display = 'none';
+        fileInput.value = '';
+        localStorage.removeItem(`task-${id}-photo`);
+        showToast('Фото удалено');
+    }
+
+    updateProgress();
+</script>
+
+</body>
+</html>
